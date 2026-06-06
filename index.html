@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro Paws — Find Your Perfect Pet by the Stars</title>
+    <meta name="description" content="Discover which real-world pet matches your zodiac personality. Enter your birth details, explore your horoscope, and meet the pet destined for you.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Starfield Canvas -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Floating Particles -->
+    <div id="particles"></div>
+
+    <!-- Main App Container -->
+    <div id="app">
+
+        <!-- ======= HERO / LANDING ======= -->
+        <section id="hero" class="section active">
+            <div class="hero-content">
+                <div class="logo-mark">
+                    <span class="logo-icon">🐾</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-line">Astro</span>
+                    <span class="title-line accent">Paws</span>
+                </h1>
+                <p class="hero-subtitle">The stars know your soul — let them reveal your perfect pet companion</p>
+                <div class="zodiac-wheel" id="zodiac-wheel">
+                    <div class="wheel-ring"></div>
+                </div>
+                <button class="btn-primary" id="btn-start" onclick="showSection('form-section')">
+                    <span class="btn-text">Discover My Pet Match</span>
+                    <span class="btn-glow"></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======= USER DETAILS FORM ======= -->
+        <section id="form-section" class="section">
+            <button class="btn-back" onclick="showSection('hero')">← Back</button>
+            <div class="form-container">
+                <div class="form-header">
+                    <h2 class="section-title">Tell Us About You</h2>
+                    <p class="section-desc">Your cosmic profile helps us find the pet written in your stars</p>
+                </div>
+
+                <form id="user-form" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="user-name">Your Name</label>
+                        <input type="text" id="user-name" placeholder="Enter your name" required autocomplete="off">
+                        <div class="input-glow"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="birth-date">Birth Date</label>
+                            <input type="date" id="birth-date" required>
+                            <div class="input-glow"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="birth-time">Birth Time <span class="optional">(optional)</span></label>
+                            <input type="time" id="birth-time">
+                            <div class="input-glow"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Your Lifestyle</label>
+                        <div class="trait-grid" id="trait-grid">
+                            <button type="button" class="trait-btn" data-trait="active">🏃 Active</button>
+                            <button type="button" class="trait-btn" data-trait="homebody">🏠 Homebody</button>
+                            <button type="button" class="trait-btn" data-trait="social">🎉 Social</button>
+                            <button type="button" class="trait-btn" data-trait="quiet">📚 Quiet</button>
+                            <button type="button" class="trait-btn" data-trait="outdoorsy">🌿 Outdoorsy</button>
+                            <button type="button" class="trait-btn" data-trait="creative">🎨 Creative</button>
+                            <button type="button" class="trait-btn" data-trait="nurturing">💛 Nurturing</button>
+                            <button type="button" class="trait-btn" data-trait="independent">🦅 Independent</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Favorite Cosmic Color</label>
+                        <div class="color-options-container">
+                            <div class="color-options" id="color-options">
+                                <button type="button" class="color-btn selected" data-color="#a78bfa" style="background-color: #a78bfa;"></button>
+                                <button type="button" class="color-btn" data-color="#ff6b6b" style="background-color: #ff6b6b;"></button>
+                                <button type="button" class="color-btn" data-color="#22d3ee" style="background-color: #22d3ee;"></button>
+                                <button type="button" class="color-btn" data-color="#34d399" style="background-color: #34d399;"></button>
+                                <button type="button" class="color-btn" data-color="#fbbf24" style="background-color: #fbbf24;"></button>
+                                <button type="button" class="color-btn" data-color="#f472b6" style="background-color: #f472b6;"></button>
+                            </div>
+                            <div class="custom-color-picker-wrapper">
+                                <label for="custom-color" class="custom-color-label">Custom:</label>
+                                <input type="color" id="custom-color" class="custom-color-input" value="#a78bfa">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Living Space</label>
+                        <div class="space-options" id="space-options">
+                            <button type="button" class="space-btn" data-space="apartment">🏢 Apartment</button>
+                            <button type="button" class="space-btn" data-space="house">🏡 House + Yard</button>
+                            <button type="button" class="space-btn" data-space="farm">🌾 Rural / Farm</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-submit" id="btn-submit">
+                        <span class="btn-text">✨ Reveal My Star Pet</span>
+                        <span class="btn-glow"></span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ======= LOADING ======= -->
+        <section id="loading-section" class="section">
+            <div class="loading-content">
+                <div class="cosmic-loader">
+                    <div class="loader-ring r1"></div>
+                    <div class="loader-ring r2"></div>
+                    <div class="loader-ring r3"></div>
+                    <div class="loader-star">🐾</div>
+                </div>
+                <p class="loading-text" id="loading-text">Consulting the stars…</p>
+            </div>
+        </section>
+
+        <!-- ======= RESULTS ======= -->
+        <section id="results-section" class="section">
+            <button class="btn-back" id="btn-restart" onclick="resetAndRestart()">← Start Over</button>
+
+            <div class="results-container">
+
+                <!-- Greeting -->
+                <div class="result-card greeting-card">
+                    <div class="card-sparkle s1">✦</div>
+                    <div class="card-sparkle s2">✧</div>
+                    <p class="greeting-text" id="greeting-text"></p>
+                </div>
+
+                <!-- Zodiac Card -->
+                <div class="result-card zodiac-card" id="zodiac-card">
+                    <div class="card-sparkle s1">✦</div>
+                    <div class="card-sparkle s2">✧</div>
+                    <div class="card-sparkle s3">✦</div>
+                    <div class="zodiac-symbol" id="zodiac-symbol"></div>
+                    <h2 class="zodiac-name" id="zodiac-name"></h2>
+                    <p class="zodiac-dates" id="zodiac-dates"></p>
+                    <div class="zodiac-element" id="zodiac-element"></div>
+                    <div class="zodiac-traits" id="zodiac-traits"></div>
+                </div>
+
+                <!-- Today's Horoscope -->
+                <div class="result-card horoscope-card">
+                    <h3 class="card-title">🔮 Today's Cosmic Reading</h3>
+                    <div class="horoscope-body" id="horoscope-body"></div>
+                    <div class="horoscope-stats">
+                        <div class="stat">
+                            <div class="stat-label">Love</div>
+                            <div class="stat-bar"><div class="stat-fill" id="stat-love"></div></div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Career</div>
+                            <div class="stat-bar"><div class="stat-fill" id="stat-career"></div></div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Health</div>
+                            <div class="stat-bar"><div class="stat-fill" id="stat-health"></div></div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Luck</div>
+                            <div class="stat-bar"><div class="stat-fill" id="stat-luck"></div></div>
+                        </div>
+                    </div>
+                    <div class="lucky-items">
+                        <span class="lucky-item" id="lucky-number">🎲 Lucky Number: <strong></strong></span>
+                        <span class="lucky-item" id="lucky-color">🎨 Lucky Color: <strong></strong></span>
+                    </div>
+                </div>
+
+                <!-- Primary Pet Match -->
+                <div class="result-card pet-card primary-pet" id="pet-card-primary">
+                    <div class="match-badge" id="match-badge">★ Best Match</div>
+                    <h3 class="card-title">🐾 Your Star Pet</h3>
+                    <div class="pet-image-wrapper" id="pet-image-primary"></div>
+                    <div class="zodiac-companion-badge" id="zodiac-companion-badge" style="text-align:center; font-size:0.85rem; font-weight:600; color:var(--text-secondary); margin-top:-10px; margin-bottom:10px;"></div>
+                    <h4 class="pet-breed-name" id="pet-breed-primary"></h4>
+                    <p class="pet-type-label" id="pet-type-primary"></p>
+                    <div class="match-meter">
+                        <div class="match-meter-label">Cosmic Match</div>
+                        <div class="match-meter-bar"><div class="match-meter-fill" id="match-fill-primary"></div></div>
+                        <div class="match-meter-value" id="match-value-primary"></div>
+                    </div>
+                    <p class="pet-why" id="pet-why-primary"></p>
+                    <div class="pet-traits-row" id="pet-traits-primary"></div>
+                    <div class="pet-care-grid" id="pet-care-primary"></div>
+
+                    <!-- RPG Stats Container -->
+                    <div class="rpg-stats-container">
+                        <h4 class="stats-title">⚔️ Pet Battle Stats</h4>
+                        <div class="rpg-stat">
+                            <div class="rpg-stat-info">
+                                <span class="rpg-stat-name">❤️ HP</span>
+                                <span class="rpg-stat-val" id="pet-stat-hp">100</span>
+                            </div>
+                            <div class="rpg-stat-bar"><div class="rpg-stat-fill hp-bar" id="fill-hp"></div></div>
+                        </div>
+                        <div class="rpg-stat">
+                            <div class="rpg-stat-info">
+                                <span class="rpg-stat-name">⚔️ Attack</span>
+                                <span class="rpg-stat-val" id="pet-stat-atk">50</span>
+                            </div>
+                            <div class="rpg-stat-bar"><div class="rpg-stat-fill atk-bar" id="fill-atk"></div></div>
+                        </div>
+                        <div class="rpg-stat">
+                            <div class="rpg-stat-info">
+                                <span class="rpg-stat-name">⚡ Speed</span>
+                                <span class="rpg-stat-val" id="pet-stat-spd">50</span>
+                            </div>
+                            <div class="rpg-stat-bar"><div class="rpg-stat-fill spd-bar" id="fill-spd"></div></div>
+                        </div>
+                        <div class="rpg-stat">
+                            <div class="rpg-stat-info">
+                                <span class="rpg-stat-name">🛡️ Defense</span>
+                                <span class="rpg-stat-val" id="pet-stat-def">50</span>
+                            </div>
+                            <div class="rpg-stat-bar"><div class="rpg-stat-fill def-bar" id="fill-def"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Customize Panel Toggle Button -->
+                    <button type="button" class="btn-customize-toggle" id="btn-customize-toggle">
+                        ✨ Customize Companion
+                    </button>
+
+                    <!-- Customize Panel -->
+                    <div class="customize-panel" id="customize-panel">
+                        <h4 class="customize-title">Modify Your Companion</h4>
+                        <div class="form-group-custom">
+                            <label for="custom-pet-name">Companion Nickname</label>
+                            <input type="text" id="custom-pet-name" placeholder="Enter custom name" autocomplete="off">
+                        </div>
+                        <div class="form-group-custom">
+                            <label>Pet Theme Color</label>
+                            <input type="color" id="custom-pet-color" class="custom-color-input">
+                        </div>
+                        <div class="form-group-custom">
+                            <label>Custom Traits (comma separated)</label>
+                            <input type="text" id="custom-pet-traits" placeholder="Loyal, Playful, Cozy" autocomplete="off">
+                        </div>
+                        <div class="form-group-custom">
+                            <label>Stat Customization (Remaining Points: <span id="stat-points-left">0</span>)</label>
+                            <div class="stat-sliders">
+                                <div class="slider-group">
+                                    <span class="slider-label">HP</span>
+                                    <input type="range" id="slider-hp" min="10" max="200" value="100">
+                                    <span class="slider-val-display" id="slider-val-hp">100</span>
+                                </div>
+                                <div class="slider-group">
+                                    <span class="slider-label">ATK</span>
+                                    <input type="range" id="slider-atk" min="10" max="150" value="50">
+                                    <span class="slider-val-display" id="slider-val-atk">50</span>
+                                </div>
+                                <div class="slider-group">
+                                    <span class="slider-label">SPD</span>
+                                    <input type="range" id="slider-spd" min="10" max="150" value="50">
+                                    <span class="slider-val-display" id="slider-val-spd">50</span>
+                                </div>
+                                <div class="slider-group">
+                                    <span class="slider-label">DEF</span>
+                                    <input type="range" id="slider-def" min="10" max="150" value="50">
+                                    <span class="slider-val-display" id="slider-val-def">50</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-reset-stats" id="btn-reset-stats">Reset to Stars Baseline</button>
+                        </div>
+                        <button type="button" class="btn-primary btn-save-custom" id="btn-save-custom">
+                            Apply Customizations
+                        </button>
+                    </div><!-- end customize-panel -->
+                </div><!-- end pet-card-primary -->
+
+                <!-- Alternative Pets -->
+                <div class="result-card alt-pets-card">
+                    <h3 class="card-title">✨ Other Cosmic Companions</h3>
+                    <div class="alt-pets-grid" id="alt-pets-grid"></div>
+                </div>
+
+                <!-- Zodiac-Pet Compatibility Table -->
+                <div class="result-card compat-card">
+                    <h3 class="card-title">💫 Zodiac Pet Compatibility</h3>
+                    <p class="compat-subtitle">How each pet type vibes with your <span id="compat-sign-name"></span> energy</p>
+                    <div class="compat-grid" id="compat-grid"></div>
+                </div>
+
+                <!-- Fun Fact -->
+                <div class="result-card fact-card">
+                    <h3 class="card-title">🌟 Cosmic Pet Fact</h3>
+                    <p class="fact-text" id="fact-text"></p>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Firebase App and Analytics SDKs (v10 compatibility via CDN) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA9pWDIYhtDDSFULRFDqE_rpPYpbPHqdy4",
+            authDomain: "zodiac-sample.firebaseapp.com",
+            projectId: "zodiac-sample",
+            storageBucket: "zodiac-sample.firebasestorage.app",
+            messagingSenderId: "859515665388",
+            appId: "1:859515665388:web:8d54541ad3ef2e2ff09ec9",
+            measurementId: "G-DX8NMYFTM1"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        console.log("Firebase initialized successfully!");
+    </script>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "astro-paws",
+  "version": "1.0.0",
+  "description": "Astro Paws — Horoscope & Real Pet Match Engine",
+  "main": "app.js",
+  "scripts": {
+    "start": "lite-server"
+  },
+  "devDependencies": {
+    "lite-server": "^2.6.1"
+  },
+  "dependencies": {
+    "firebase": "^12.14.0"
+  }
+}
